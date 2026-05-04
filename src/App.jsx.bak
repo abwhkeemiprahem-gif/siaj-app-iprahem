@@ -1,0 +1,268 @@
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  User, Briefcase, HeartPulse, Scale, FlaskConical, GraduationCap,
+  Settings, Fingerprint, LayoutDashboard
+} from 'lucide-react';
+
+/* Inline Animated Background component (three variants) */
+function AnimatedBg({ variant = 1 }) {
+  return (
+    <div className="absolute inset-0 pointer-events-none -z-10 w-full h-full">
+      {variant === 1 && (
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" className="w-full h-full">
+          <defs>
+            <radialGradient id="bg-glow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#00A3FF" stopOpacity="0.08" />
+              <stop offset="60%" stopColor="#000B18" stopOpacity="0.9" />
+            </radialGradient>
+            <filter id="glowFilter" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="20" result="coloredBlur"/>
+              <feMerge>
+                <feMergeNode in="coloredBlur"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+          </defs>
+
+          <rect width="100%" height="100%" fill="url(#bg-glow)" />
+
+          <g transform="translate(960 540)">
+            <g>
+              <circle cx="0" cy="0" r="220" fill="none" stroke="#00A3FF" strokeWidth="3" opacity="0.55" filter="url(#glowFilter)">
+                <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="20s" repeatCount="indefinite" />
+              </circle>
+              <circle cx="0" cy="0" r="100" fill="#00A3FF" opacity="0.12">
+                <animate attributeName="opacity" values="0.06;0.28;0.06" dur="5s" repeatCount="indefinite" />
+              </circle>
+            </g>
+          </g>
+        </svg>
+      )}
+
+      {variant === 2 && (
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" className="w-full h-full">
+          <rect width="100%" height="100%" fill="#000B18"/>
+          <defs>
+            <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+              <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#00FF88" strokeWidth="0.5" opacity="0.18"/>
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#grid)">
+            <animate attributeName="opacity" values="0.18;0.6;0.18" dur="6s" repeatCount="indefinite"/>
+          </rect>
+          <circle cx="960" cy="540" r="150" fill="none" stroke="#00FF88" strokeWidth="2" opacity="0.36">
+            <animate attributeName="r" values="140;160;140" dur="4s" repeatCount="indefinite"/>
+          </circle>
+        </svg>
+      )}
+
+      {variant === 3 && (
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" className="w-full h-full">
+          <rect width="100%" height="100%" fill="#000B18"/>
+          <polygon points="960,200 1400,880 520,880" fill="none" stroke="#FF0033" strokeWidth="3" opacity="0.5">
+            <animate attributeName="opacity" values="0.3;0.7;0.3" dur="5s" repeatCount="indefinite"/>
+          </polygon>
+          <circle cx="960" cy="540" r="80" fill="#FF0033" opacity="0.18">
+            <animate attributeName="r" values="70;90;70" dur="3s" repeatCount="indefinite"/>
+          </circle>
+        </svg>
+      )}
+    </div>
+  );
+}
+
+export default function App() {
+  // bgVariant: 1 (blue), 2 (green), 3 (red), 0 = reduced-motion static
+  const [bgVariant, setBgVariant] = useState(() => {
+    try { return Number(localStorage.getItem('bgVariant')) || 1; } catch { return 1; }
+  });
+
+  const [active, setActive] = useState(() => {
+    try { return localStorage.getItem('activeDomain') || 'personal'; } catch { return 'personal'; }
+  });
+
+  const domains = [
+    { id: 'personal', titleAr: 'شخصي', titleEn: 'PERSONAL', icon: <User />, status: 'Pattern Analysis: 98.7%' },
+    { id: 'business', titleAr: 'أعمال', titleEn: 'BUSINESS', icon: <Briefcase />, status: 'Encryption Secure: 8192-bit' },
+    { id: 'medical', titleAr: 'طبي', titleEn: 'MEDICAL', icon: <HeartPulse />, status: 'Vault Synced | E2EE' },
+    { id: 'legal', titleAr: 'قانوني', titleEn: 'LEGAL', icon: <Scale />, status: 'Brute-force Attack Blocked' },
+    { id: 'research', titleAr: 'بحثي', titleEn: 'RESEARCH', icon: <FlaskConical />, status: 'External IP Detected' },
+    { id: 'edu', titleAr: 'التعليمي', titleEn: 'ACADEMIC', icon: <GraduationCap />, status: 'Periodic Update Active' },
+  ];
+
+  const btnRefs = useRef([]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('bgVariant', String(bgVariant));
+      localStorage.setItem('activeDomain', active);
+    } catch {}
+  }, [bgVariant, active]);
+
+  // Keyboard navigation for tabs
+  const onKeyDown = (e, index) => {
+    const last = domains.length - 1;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      const next = index === last ? 0 : index + 1;
+      btnRefs.current[next]?.focus();
+      setActive(domains[next].id);
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      const prev = index === 0 ? last : index - 1;
+      btnRefs.current[prev]?.focus();
+      setActive(domains[prev].id);
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      btnRefs.current[0]?.focus();
+      setActive(domains[0].id);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      btnRefs.current[last]?.focus();
+      setActive(domains[last].id);
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      setActive(domains[index].id);
+    }
+  };
+
+  // respect prefers-reduced-motion: if user prefers reduced motion, disable bg animations via variant 0
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (mq.matches) {
+      setBgVariant(0);
+    }
+    const handler = (e) => {
+      if (e.matches) setBgVariant(0);
+    };
+    mq.addEventListener?.('change', handler);
+    return () => mq.removeEventListener?.('change', handler);
+  }, []);
+
+  return (
+    <div className="relative min-h-screen bg-deep-navy text-white font-sans">
+      {/* Animated background (variant 0 = static dark) */}
+      {bgVariant === 0 ? (
+        <div className="absolute inset-0 -z-10 bg-deep-navy pointer-events-none" />
+      ) : (
+        <AnimatedBg variant={bgVariant} />
+      )}
+
+      {/* Variant controls (small floating controls) */}
+      <div className="absolute top-4 right-4 z-30 flex gap-2">
+        <button
+          onClick={() => setBgVariant(1)}
+          className={'px-3 py-2 rounded ' + (bgVariant === 1 ? 'bg-white text-black' : 'bg-black/40 text-white')}
+          aria-pressed={bgVariant === 1}
+          title="Blue rotating"
+        >
+          Blue
+        </button>
+        <button
+          onClick={() => setBgVariant(2)}
+          className={'px-3 py-2 rounded ' + (bgVariant === 2 ? 'bg-white text-black' : 'bg-black/40 text-white')}
+          aria-pressed={bgVariant === 2}
+          title="Green grid"
+        >
+          Green
+        </button>
+        <button
+          onClick={() => setBgVariant(3)}
+          className={'px-3 py-2 rounded ' + (bgVariant === 3 ? 'bg-white text-black' : 'bg-black/40 text-white')}
+          aria-pressed={bgVariant === 3}
+          title="Red triangle"
+        >
+          Red
+        </button>
+      </div>
+
+      {/* Header */}
+      <header className="flex border-b border-zinc-800 relative z-20">
+        <button type="button" className="px-8 py-4 bg-white text-black font-bold border-r border-zinc-800">لوحة التحكم</button>
+        <button type="button" className="px-8 py-4 text-zinc-400 border-r border-zinc-800 hover:bg-zinc-900 transition-colors">الخزنة</button>
+      </header>
+
+      {/* Center card */}
+      <main className="flex-1 flex flex-col items-center justify-center py-12 relative z-10">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-cyber-blue/10 blur-[120px] rounded-full"></div>
+
+        <div className="relative group mb-10">
+          <div className="absolute -inset-0.5 bg-cyber-blue rounded-xl blur opacity-30 group-hover:opacity-60 transition duration-500"></div>
+          <div className="relative bg-black/40 backdrop-blur-xl border border-cyber-blue/30 p-8 rounded-xl shadow-glow-blue w-96 text-center">
+            <div className="w-16 h-16 mx-auto mb-4 rounded-full border-2 border-cyber-blue flex items-center justify-center shadow-[0_0_15px_rgba(0,163,255,0.8)]">
+              <span className="text-cyber-blue text-2xl">🛡️</span>
+            </div>
+            <h2 className="text-white text-xl font-bold tracking-widest mb-2 font-english">GUARDIAN ACTIVE</h2>
+            <div className="h-0.5 w-full bg-gradient-to-r from-transparent via-cyber-blue to-transparent mb-4"></div>
+            <p className="text-cyber-blue/80 text-sm font-mono uppercase">Pattern Analysis: 99.9%</p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap gap-6 mt-4 text-sm text-blue-300 justify-center">
+          <p>8192-bit Encryption</p>
+          <p>Session Secure</p>
+          <p>Vault Synced | E2EE Protocol</p>
+        </div>
+      </main>
+
+      {/* Tabs grid */}
+      <div className="grid grid-cols-3 border-t border-zinc-800 relative z-10" role="tablist" aria-label="Domain tabs">
+        {domains.map((item, idx) => {
+          const isActive = active === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              aria-controls={`panel-${item.id}`}
+              id={`tab-${item.id}`}
+              ref={(el) => (btnRefs.current[idx] = el)}
+              onClick={() => setActive(item.id)}
+              onKeyDown={(e) => onKeyDown(e, idx)}
+              className={`flex flex-col items-center justify-center p-8 border-r border-b border-zinc-800 transition-all duration-300 focus:outline-none ${isActive ? 'bg-white text-black' : 'bg-transparent text-white hover:bg-zinc-950'}`}
+            >
+              <div className={`p-4 rounded-full border-2 mb-4 transition-colors ${isActive ? 'bg-black text-white border-black' : 'bg-transparent border-white text-white'}`}>
+                {React.cloneElement(item.icon, { size: 42, strokeWidth: 1.5 })}
+              </div>
+              <span className="text-xl font-bold mb-1 font-arabic">{item.titleAr}</span>
+              <span className={`text-[10px] tracking-widest font-medium font-english ${isActive ? 'text-black/60' : 'text-zinc-500'}`}>
+                {item.titleEn}
+              </span>
+              <span className="mt-2 text-xs font-english text-cyber-blue">
+                {item.status}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Panels */}
+      <div className="p-6 border-t border-zinc-800 relative z-10">
+        {domains.map((d) => (
+          <div
+            key={d.id}
+            id={`panel-${d.id}`}
+            role="tabpanel"
+            aria-labelledby={`tab-${d.id}`}
+            hidden={active !== d.id}
+            className="p-4"
+          >
+            <h3 className="text-lg font-bold mb-2">{d.titleAr} — {d.titleEn}</h3>
+            <p className="text-sm text-zinc-300">{d.status}</p>
+          </div>
+        ))}
+      </div>
+
+      {/* Footer */}
+      <footer className="p-8 flex justify-center items-center gap-24 bg-black border-t border-zinc-800 relative z-10">
+        <Settings className="text-zinc-700 hover:text-white cursor-pointer transition-colors" size={28} />
+        <div className="relative">
+          <div className="absolute inset-0 bg-blue-500/20 blur-xl rounded-full animate-pulse-slow"></div>
+          <Fingerprint size={56} strokeWidth={1.5} className="text-blue-500 relative cursor-pointer hover:scale-110 transition-transform" />
+        </div>
+        <LayoutDashboard className="text-zinc-700 hover:text-white cursor-pointer transition-colors" size={28} />
+      </footer>
+    </div>
+  );
+}

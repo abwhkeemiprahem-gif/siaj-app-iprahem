@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080">
+  <rect width="100%" height="100%" fill="#000B18"/>
+  <polygon points="960,200 1400,880 520,880" fill="none" stroke="#FF0033" stroke-width="3" opacity="0.5">
+    <animate attributeName="opacity" values="0.3;0.7;0.3" dur="5s" repeatCount="indefinite"/>
+  </polygon>
+  <circle cx="960" cy="540" r="80" fill="#FF0033" opacity="0.2">
+    <animate attributeName="r" values="70;90;70" dur="3s" repeatCount="indefinite"/>
+  </circle>
+</svg>

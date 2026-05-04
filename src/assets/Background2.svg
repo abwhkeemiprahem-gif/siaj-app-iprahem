@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080">
+  <rect width="100%" height="100%" fill="#000B18"/>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#00FF88" stroke-width="0.5" opacity="0.2"/>
+    </pattern>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#grid)">
+    <animate attributeName="opacity" values="0.2;0.6;0.2" dur="6s" repeatCount="indefinite"/>
+  </rect>
+  <circle cx="960" cy="540" r="150" fill="none" stroke="#00FF88" stroke-width="2" opacity="0.4">
+    <animate attributeName="r" values="140;160;140" dur="4s" repeatCount="indefinite"/>
+  </circle>
+</svg>

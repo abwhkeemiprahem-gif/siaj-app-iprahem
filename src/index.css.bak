@@ -1,0 +1,38 @@
+@import url('https://googleapis.com');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* خطوط مخصصة */
+@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&family=Poppins:wght@400;700&display=swap');
+
+/* خلفية عامة للمشروع */
+body {
+  @apply bg-deep-navy text-white font-sans;
+}
+
+/* تأثيرات سيبرانية */
+.cyber-card {
+  @apply bg-black/40 backdrop-blur-xl border border-cyber-blue/30 rounded-xl shadow-glow-blue;
+}
+
+.cyber-text {
+  @apply text-cyber-blue font-mono;
+}
+
+.cyber-alert {
+  @apply text-alert-red font-bold;
+}
+
+.cyber-success {
+  @apply text-glow-green font-bold;
+}
+
+/* Google Fonts (Tajawal, Poppins) */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&family=Tajawal:wght@400;700&display=swap');
+
+/* Google Fonts (Tajawal, Poppins) */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&family=Tajawal:wght@400;700&display=swap');
+
+/* Google Fonts (Tajawal, Poppins) */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&family=Tajawal:wght@400;700&display=swap');
